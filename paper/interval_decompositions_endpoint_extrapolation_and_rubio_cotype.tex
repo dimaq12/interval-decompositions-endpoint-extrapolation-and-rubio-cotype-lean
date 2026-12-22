@@ -1,0 +1,1005 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amssymb,mathtools}
+\usepackage{booktabs,array}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Endpoint extrapolation of interval decompositions in Banach spaces, and necessary conditions for inequalities of Rubio de Francia type},
+  pdfauthor={Dmitry Serikov}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\leannote}[1]{\par\smallskip\noindent{\footnotesize Lean: #1.\par}}
+\newcommand{\paperonly}{\par\smallskip\noindent{\footnotesize Not formalised.\par}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\cI}{\mathcal{I}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\norm}[1]{\lVert#1\rVert}
+\newcommand{\bignorm}[1]{\bigl\lVert#1\bigr\rVert}
+\newcommand{\Bignorm}[1]{\Bigl\lVert#1\Bigr\rVert}
+\newcommand{\abs}[1]{\lvert#1\rvert}
+
+\title[Endpoint extrapolation and Rubio de Francia inequalities]{Endpoint extrapolation of interval decompositions in Banach spaces, and necessary conditions for inequalities of Rubio de Francia type}
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\subjclass[2020]{Primary 42A45, 46B20; Secondary 42B20, 42B25, 46B09, 47B10, 68V20}
+\keywords{Littlewood--Paley decomposition, extrapolation, Riesz projection, UMD space, Rubio de Francia inequality, cotype, Schatten class}
+\date{December 2026}
+
+\begin{document}
+\setlength{\emergencystretch}{3em}
+\begin{abstract}
+We give Lean~4 formalisations, based on Mathlib, of three results on the frequency decompositions of Deng, Lorist and Veraar. First, if a complex Banach space $X$ has lower $\ell^q(L^p)$-decompositions ($1<p<\infty$, $1\le q\le\infty$), then it has lower $\ell^{q/\theta}(L^r)$-decompositions for all $1<r<\infty$, where $\theta=\min\{\frac pr,\frac{p'}{r'}\}$, resolving the endpoint case of their extrapolation result; the corresponding statement for upper decompositions is proved under the assumption that the Riesz projection is bounded on $L^p(X)$. Second, for $1<p<\infty$ and $1\le q\le\infty$ the decompositions for all partitions of $\Z$ into intervals are equivalent, with equal constants, to those on $\R$ for all partitions into intervals of positive length, tested on functions with smooth compactly supported Fourier transform. Proofs on paper of these two statements, the first for UMD spaces, appear in \cite{SF} and are formalised here. Third, we formalise the observation of Deng, Lorist and Veraar that a vector-valued inequality of Rubio de Francia type with an $\ell^q$ sum forces the boundedness of the Riesz projection and cotype $q$, and deduce that it fails for the Schatten class $S^t(H)$ of an infinite-dimensional Hilbert space whenever $q<t$ (and on paper for all $q<\max\{t,t'\}$).
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+\subsection{Decompositions} On the circle $\T=\R/\Z$ write $e_n(t)=e^{2\pi int}$. For a trigonometric polynomial $f=\sum_n\hat f(n)e_n$ with coefficients in a complex Banach space $X$ and $J\subseteq\Z$ let $D_Jf=\sum_{n\in J}\hat f(n)e_n$. Following Deng, Lorist and Veraar \cite[Definition~2.2]{DLV}, $X$ has \emph{upper}, respectively \emph{lower}, $\ell^q(L^p)$-decompositions if there is a constant $U$, respectively $L$, such that for every partition $\cI$ of $\Z$ into intervals and every $f$
+\begin{equation}\label{eq:decomp}
+\norm f_p\le U\Bigl(\sum_{J\in\cI}\norm{D_Jf}_p^q\Bigr)^{1/q},\qquad\text{respectively}\qquad
+\Bigl(\sum_{J\in\cI}\norm{D_Jf}_p^q\Bigr)^{1/q}\le L\norm f_p ,
+\end{equation}
+where the sum is a supremum for $q=\infty$. Partitions may be infinite and may contain half-lines. In \cite{DLV} these properties control the growth of the powers of strongly Kreiss bounded operators. Proposition~2.6 there is an extrapolation result in $p$ for UMD spaces and exponents $\theta$ strictly below $\min\{\frac pr,\frac{p'}{r'}\}$, and Problem~5.4 asks whether it holds for $\theta$ equal to the minimum. Problem~5.2 asks whether the decompositions are equivalent to their counterparts on $\R$. (The numbers are those of the arXiv version.) For $1<p<\infty$ let $p'=\frac p{p-1}$. Let $P$ be the Riesz projection, $Pf=\sum_{n\ge0}\hat f(n)e_n$. We say that $P$ is bounded on $L^p(X)$ if $\norm{Pf}_p\le C\norm f_p$ for all trigonometric polynomials with coefficients in $X$.
+
+\begin{theorem}[cf.\ {\cite[Theorem~1.5]{SF}}]\label{thm:lower}
+Let $X$ be a complex Banach space, $1<p,r<\infty$, $1\le q\le\infty$ and
+\begin{equation}\label{eq:theta}
+\theta=\min\Bigl\{\frac pr,\frac{p'}{r'}\Bigr\} .
+\end{equation}
+If $X$ has lower $\ell^q(L^p)$-decompositions, then $X$ has lower $\ell^{q/\theta}(L^r)$-decompositions.
+\end{theorem}
+
+\begin{theorem}[cf.\ {\cite[Theorem~1.5]{SF}}]\label{thm:upper}
+Let $1<p,q,r<\infty$, let $\theta$ be as in \eqref{eq:theta} and $s'=q'/\theta$. Let $X$ be a complex Banach space such that the Riesz projection is bounded on $L^p(X)$. If $X$ has upper $\ell^q(L^p)$-decompositions, then $X$ has upper $\ell^s(L^r)$-decompositions.
+\end{theorem}
+\leannote{\lean{HasLower.extrapolate}, \lean{HasUpper.extrapolate}}
+
+In \cite[Proposition~2.6]{DLV} the same is proved for $\theta$ strictly below the minimum, UMD spaces and $1<q<\infty$. So Theorem~\ref{thm:lower} is the statement about lower decompositions in Problem~5.4, with $q=\infty$ added, and Theorem~\ref{thm:upper} is the statement about upper decompositions, with the boundedness of the Riesz projection in place of the UMD property. The hypothesis of Theorem~\ref{thm:lower} forces $q\ge\max\{p,p'\}$ (Lemma~\ref{lem:qp} and \cite[Proposition~2.10]{DLV}), so the case $q=1$ is empty, and by Bourgain's theorem it forces $X$ to be a UMD space (\cite[after Definition~2.2]{DLV}). The class of spaces is therefore that of \cite{DLV}; the proof uses neither Burkholder's nor Bourgain's theorem. For $q=\infty$ the lower decompositions are equivalent to the boundedness of the Riesz projection (Lemma~\ref{lem:riesz}); this is the classical Corollary~\ref{cor:riesz}. For $X=\C$, $p=q=2$ and $1<r<2$ the hypothesis is Bessel's inequality and $q/\theta=r'$; this gives the lower $\ell^{r'}(L^r)$-decompositions of the scalar field which are the subject of \cite[Problem~5.3]{DLV}; another proof, with an explicit constant, is in \cite{SF}.
+
+\begin{corollary}\label{cor:riesz}
+If the Riesz projection is bounded on $L^p(X)$ for one $p\in(1,\infty)$, then it is bounded on $L^r(X)$ for all $r\in(1,\infty)$.
+\end{corollary}
+\leannote{\lean{RieszBounded.exponent}, \lean{hasLower_top_iff}, \lean{HasLower.rieszBounded}}
+
+By theorems of Burkholder and Bourgain the boundedness of the Riesz projection on $L^p(X)$, or of the Hilbert transform, is equivalent to the UMD property; see \cite[Section~2.1]{DLV} and the references there. This equivalence is neither used nor proved here. With it, Theorem~\ref{thm:upper} is the endpoint case for all UMD spaces. For $q=1$ the upper decomposition holds in every Banach space by the triangle inequality, so the case $q=1$ of Theorem~\ref{thm:upper}, where $s=1$, is trivial. For $q=\infty$ upper decompositions hold only in the space $\{0\}$: consider $\sum_{0\le n<N}e_nx$ and one-point intervals, since $\norm{D_N}_p\to\infty$ as $N\to\infty$ for all $p>1$.
+
+\subsection{The line} For $g\in C_c^\infty(\R;X)$ and an interval $J\subseteq\R$ let $D_Jg^\vee(x)=\int_Jg(\xi)e^{2\pi ix\xi}\,\mathrm d\xi$, where $g^\vee$ is the inverse Fourier transform. We say that $X$ has upper or lower $\ell^q(L^p)$-decompositions on $\R$ with constant $C$ if \eqref{eq:decomp} holds with norms in $L^p(\R;X)$ for all partitions $\cI$ of $\R$ into intervals of positive length and all $f=g^\vee$, $g\in C_c^\infty(\R;X)$.
+
+In \cite{DLV} the properties on $\R$ are not defined; we use the definition above. In \cite[Section~1]{DLV26}, after Theorem~1.5, the same authors write the lower estimate on $\R$ for families $\cI$ of disjoint intervals. The class of functions is taken so that all $D_Jf$ are defined by absolutely convergent integrals, and for $1<p<\infty$ the functions $f$ form a dense subspace of $L^p(\R;X)$. One-point intervals are excluded because of Proposition~\ref{prop:points} below. The following theorem answers Problem~5.2 for this definition and for $1<p<\infty$; the exponents $p=1$ and $p=\infty$, which \cite[Definition~2.2]{DLV} admits, are not considered.
+
+\begin{theorem}[{\cite[Theorem~1.3]{SF}}]\label{thm:line}
+Let $X$ be a complex Banach space, $1<p<\infty$ and $1\le q\le\infty$. Then $X$ has upper \textup(lower\textup) $\ell^q(L^p)$-decompositions on $\R$ with constant $C$ if and only if it has upper \textup(lower\textup) $\ell^q(L^p)$-decompositions on $\T$ with constant $C$.
+\end{theorem}
+\leannote{\lean{lowerLine_iff_lowerPartition}, valid for $0<q\le\infty$, and \lean{upperLine_iff_upperPartition}}
+
+A proof is also contained in \cite{SF}, where on the line the formal part is restricted to finite families of intervals and $q<\infty$. The restriction to intervals of positive length is necessary for the upper estimate.
+
+\begin{proposition}\label{prop:points}
+Let $X\ne\{0\}$, $1<p<\infty$ and $0<q\le\infty$. There is no constant for which the upper estimate holds for all partitions of $\R$ into intervals when one-point intervals are admitted.
+\end{proposition}
+\leannote{\lean{not_upper_all_partitions}}
+\begin{proof}
+For the partition of $\R$ into points all $D_Jf$ vanish.
+\end{proof}
+
+\subsection{Inequalities of Rubio de Francia type} For $1<p<\infty$ and $0<q<\infty$ consider the estimate
+\begin{equation}\label{eq:rubio}
+\Bignorm{\Bigl(\sum_i\norm{D_{J_i}f}_X^q\Bigr)^{1/q}}_{L^p(\R)}\le C\,\norm f_{L^p(\R;X)}
+\end{equation}
+for all finite families of disjoint bounded intervals $J_i$ and all $f=g^\vee$, $g\in C_c^\infty(\R;X)$. For $X=\C$, $q=2\le p$ this is the theorem of Rubio de Francia \cite[Theorem~1.2]{Rubio}. Deng, Lorist and Veraar \cite[Theorem~1.5]{DLV26} prove \eqref{eq:rubio}, also with weights, for $\theta$-intermediate UMD spaces, $q>2/\theta$ and $p>q'$. As noted after \cite[Theorem~1.5]{DLV26}, by Minkowski's inequality \eqref{eq:rubio} is stronger or weaker than the lower $\ell^q(L^p)$-decomposition on $\R$ depending on whether $p\ge q$ or $p\le q$; in particular, at $q=p$ the two coincide, and by Theorem~\ref{thm:line} \eqref{eq:rubio} is then equivalent to lower $\ell^p(L^p)$-decompositions on $\T$. Problem~1 of \cite{DLV26} reads: ``Can one characterize the vector-valued Rubio de Francia type estimate in~(1.2) or its converse in terms of other geometric conditions on $X$?'' Here (1.2) of \cite{DLV26} is the weighted version of \eqref{eq:rubio}, of which \eqref{eq:rubio} is the unweighted form for finite families. The authors themselves note that \eqref{eq:rubio} implies the UMD property, they prove that it implies cotype $q$, and they expect Fourier type properties, which are derived in \cite[Section~6]{SV}. We formalise the first two observations.
+
+\begin{theorem}\label{thm:necessary}
+Let $X$ be a complex Banach space, $1<p<\infty$, $0<q<\infty$, and suppose that \eqref{eq:rubio} holds. Then the Riesz projection is bounded on $L^p(X)$, and $X$ has cotype $q$, that is, there is a constant $C'$ with
+\begin{equation}\label{eq:cotype}
+\Bigl(\sum_j\norm{x_j}^q\Bigr)^{1/q}\le C'\Bigl(\E\Bignorm{\sum_j\eps_jx_j}^2\Bigr)^{1/2}
+\end{equation}
+for all finite families in $X$, where the $\eps_j$ are independent uniform signs.
+\end{theorem}
+\leannote{\lean{RubioBound}, \lean{HasRubio}, \lean{HasCotype}, \lean{HasRubio.rieszBounded}, \lean{HasRubio.hasCotype}}
+
+For a complex Hilbert space $H$ and $1\le t<\infty$ let $S^t(H)$ be the Schatten class.
+
+\begin{theorem}\label{thm:schatten}
+Let $H$ be an infinite-dimensional complex Hilbert space, $1\le t<\infty$ and $0<q<t$. Then $S^t(H)$ does not have cotype $q$, and it does not satisfy \eqref{eq:rubio} for any $p\in(1,\infty)$ and any constant.
+\end{theorem}
+\leannote{\lean{schatten_not_cotype}, \lean{schatten_not_rubio}}
+
+The failure of cotype $q<t$ is well known \cite{TJ}. For $q<2$ the estimate \eqref{eq:rubio} fails in every nonzero space, since no such space has cotype $q<2$ (taking $x_1=\dots=x_N\neq0$ in \eqref{eq:cotype} gives $N^{1/q}\le C'N^{1/2}$).
+
+Theorem~\ref{thm:schatten} gives necessary conditions only. For $1<t<2$ and $q<t'$ the estimate \eqref{eq:rubio} also fails in $S^t(H)$ for every $1<p<\infty$: for $p\le2$ this follows from \cite[Corollary~6.2]{SV} since $S^t(H)$ has Fourier type $t$, and for all $1<p<\infty$ it follows directly from the coefficient form \eqref{eq:coeff} below. Indeed, inside the diagonal $\ell^t_n\subseteq S^t(H)$, let $x_k=(e^{2\pi ijk/n})_{0\le j<n}$ for $0\le k<n$. Then $\norm{x_k}_t=n^{1/t}$, while the $j$-th coordinate of $\sum_{0\le k<n}e_k(s)x_k$ is the Dirichlet kernel $D_n(s+j/n)$, which satisfies $\abs{D_n(u)}\le\min\{n,(2\,\mathrm{dist}(u,\Z))^{-1}\}$, so $\sum_{0\le j<n}\abs{D_n(s+j/n)}^t\le2(1+\zeta(t))n^t$ for all $s\in\R$. Substituting into \eqref{eq:coeff} yields $n^{1/q+1/t}\le C\bigl(2(1+\zeta(t))\bigr)^{1/t}n$ for all $n\ge1$, which fails for $q<t'$.
+
+We compare this with the known positive results for $H=\ell^2$ and $p>q'$. (For $p=q'$ the estimate fails already for scalars; this is noted after \cite[Theorem~1.5]{DLV26}, with reference to a paper of Cowling and Tao.) For $1<t<2$ the space $S^t$ is $\theta$-intermediate UMD for all $\theta<2-\frac2t=\frac2{t'}$ by \cite[Example~1.4]{DLV26}, and for $t>2$ it is so for all $\theta<\frac2t$ by duality. Hence \cite[Theorem~1.5]{DLV26} gives \eqref{eq:rubio} for $1<t<\infty$ and all $q>\max\{t,t'\}$. For $t=2$ the class is a Hilbert space, and $q=2$ is also admissible, as is noted after the same theorem. Hence for $t\neq2$ the estimate \eqref{eq:rubio} fails in $S^t(H)$ for all $q<\max\{t,t'\}$, and it holds for $q>\max\{t,t'\}$ and $p>q'$. The endpoint $q=\max\{t,t'\}$ is not decided.
+
+The property $\mathrm{LPR}_p$ of \cite{DLV26} has a randomised sum in place of the $\ell^q$ sum in \eqref{eq:rubio} and is not considered here. For Vilenkin systems in place of the trigonometric system, Chen and Hong \cite[Theorem~1.6]{CH} show that $S^p$, $2<p<\infty$, does not have the corresponding property for intervals of $\mathbb N$ of equal length.
+
+\subsection{Related work}\label{sec:related} The present development continues \cite{SF}, from which the transference between the circle and the line for finite families, the Kahane--Khintchine inequality and the reduction of partitions of $\Z$ to finite families are taken, with modifications. A proof of the endpoint case for UMD spaces is given there on paper; the proof below is a variant which avoids smooth cut-offs and does not suppose that $X$ is a UMD space. The coefficient form of \eqref{eq:rubio} and its consequence for Fourier type appear in \cite[Section~6]{SV}. The ingredients of the proof of Theorem~\ref{thm:lower}, the Calder\'on--Zygmund decomposition \cite[Chapter~I, Lemma~1]{CZ} and the sharp function of Fefferman and Stein \cite{FS}, are classical.
+
+The version of Mathlib used here has no Calder\'on--Zygmund theory, sharp function, cotype or Schatten norms. There is other formal work on these subjects. The Carleson project \cite{Carleson} contains a weak type $(1,1)$ estimate for truncated singular integrals on doubling metric measure spaces (\nolinkurl{czOperator_weak_1_1}). The library TauCeti \cite{TauCeti} contains definitions of type, cotype and UMD bounds, contraction principles and Kahane's inequality, the weak type $(1,1)$ estimate for Calder\'on--Zygmund operators, the inequality of Fefferman and Stein for the sharp function on $\R^n$, the equality of the bounds of the vector-valued Hilbert transform on the line and on the circle, de Leeuw transference (\nolinkurl{Analysis/Fourier/Multiplier/DeLeeuw.lean}), interval Fourier projections (\nolinkurl{Analysis/Fourier/RieszTransform/Hilbert/Interval.lean}), the Riesz projection on the line (\nolinkurl{Analysis/Fourier/RieszTransform/RieszProjection.lean}), Fourier type (\nolinkurl{Analysis/Fourier/FourierType/*}), and Schatten ideals defined by approximation numbers (\nolinkurl{Analysis/OperatorIdeal/Family/Schatten*.lean}). The proofs here depend only on Mathlib and were written separately.
+
+\subsection{What is formalised}\label{sec:formal} All numbered theorems, propositions, lemmas and corollaries of this paper are formalised in Lean 4.36.0 with the corresponding version of Mathlib. Not formalised are: the equivalence of the boundedness of the Riesz projection with the UMD property; the remark on the scalar field after Theorem~\ref{thm:upper}; the remarks on $q=1$ and $q=\infty$ after Corollary~\ref{cor:riesz}; the remarks on $q<2$, the failure of \eqref{eq:rubio} in $S^t(H)$ for $1<t<2$ and $q<t'$, and the comparison with positive results of other authors after Theorem~\ref{thm:schatten}; the identification of $S^t(H)$ as defined in \eqref{eq:schatten} with the usual Schatten class for operators of infinite rank; and the remarks in Section~\ref{sec:numerics}. No theorem of the literature is a hypothesis of a formal statement. The hypothesis on the Riesz projection in Theorem~\ref{thm:upper} is a property of the space, which appears in the formal statement as \lean{RieszBounded}. The formal versions of Theorems~\ref{thm:lower} and~\ref{thm:upper} assert, for each space $X$, the existence of a constant. That this constant can be chosen in dependence on the exponents and the constants of the hypotheses only, and not on $X$, follows from the proofs below but is not part of the formal statements.
+
+The definitions are as follows. Sums and norms take values in $[0,\infty]$, so that no convergence is hidden in a convention. The $L^p$ norm on the circle is that of the interval $(0,1]$. A partition of $\Z$ into intervals is a partition into nonempty order-connected sets. Functions on the line are given by $g\in C_c^\infty(\R;X)$.
+\leannote{\lean{seqNorm}, \lean{circ}, \lean{circleNorm}, \lean{trigPoly}, \lean{freqPart}, \lean{IsIntervalPartition}, \lean{LowerPartition}, \lean{UpperPartition}, \lean{HasLower}, \lean{HasUpper}, \lean{RieszBounded}, \lean{linePart}, \lean{lineNorm}, \lean{IsLinePartition}, \lean{LowerLine}, \lean{UpperLine}}
+
+\section{Finite families and single intervals}
+
+\begin{lemma}\label{lem:finite}
+Let $0<q\le\infty$. The lower \textup(upper\textup) estimate \eqref{eq:decomp} holds with constant $C$ for all partitions of $\Z$ into intervals if and only if it holds with constant $C$ for all finite families of disjoint intervals $[a_i,b_i)\cap\Z$, which in the upper case are supposed to contain all frequencies of $f$.
+\end{lemma}
+\leannote{\lean{LowerFin}, \lean{UpperFin}, \lean{lowerPartition_iff_lowerFin}, \lean{upperPartition_iff_upperFin}}
+\begin{proof}
+Only finitely many members of a partition contain frequencies of $f$, and each of them may be replaced by a bounded interval with the same frequencies of $f$. Conversely a finite family is completed to a partition by the points outside its union.
+\end{proof}
+
+\begin{lemma}\label{lem:riesz}
+Let $1\le p<\infty$. The Riesz projection is bounded on $L^p(X)$ if and only if $X$ has lower $\ell^\infty(L^p)$-decompositions. If $X$ has lower $\ell^q(L^p)$-decompositions for some $0<q\le\infty$, then the projections $D_J$, $J$ an interval, are uniformly bounded on $L^p(X)$.
+\end{lemma}
+\leannote{\lean{LowerFin.single}, \lean{LowerFin.rieszBounded}, \lean{RieszBounded.lowerFin}, \lean{hasLower_top_iff}}
+\begin{proof}
+The last assertion is clear, and for the half-line $J=\{n\ge0\}$ it is the boundedness of $P$. Conversely $D_{[a,b)}f=e_aP(e_{-a}f)-e_bP(e_{-b}f)$.
+\end{proof}
+
+\begin{lemma}\label{lem:qp}
+If $X\ne\{0\}$, $0<p<\infty$, and $X$ has lower $\ell^q(L^p)$-decompositions with $0<q\le\infty$, then $q\ge p$.
+\end{lemma}
+\leannote{\lean{sum_norm_fejer_translates}, \lean{lintegral_fejer_rpow_ge}, \lean{LowerFin.test}, \lean{LowerFin.exponent_ge}}
+\begin{proof}
+Let $K_N=\sum_{\abs n<N}(1-\frac{\abs n}N)e_n\ge0$ be the Fej\'er kernel. Since $K_N$ is $\frac1N\abs{\sum_{0\le k<N}e_k}^2$, orthogonality in $\Z/N\Z$ gives $\sum_{0\le j<N}K_N(t-\frac jN)=N$ for all $t$. Moreover $K_N\ge\frac N4$ on $(0,\frac1{6N}]$. Let $\norm x=1$ and
+\[
+f(t)=\sum_{0\le j<N}e_{m_j}(t)K_N\bigl(t-\tfrac jN\bigr)x
+\]
+with integers $m_j$ for which the frequencies of the terms lie in disjoint intervals $J_j$. Then $\norm f_p\le N$, whereas $\norm{D_{J_j}f}_p=\norm{K_N}_p\ge\frac N4(6N)^{-1/p}$ for each $j$. Hence $N^{1/q}\cdot\frac N4(6N)^{-1/p}\le LN$ for all $N$, which forces $\frac1q\le\frac1p$.
+\end{proof}
+
+For lower decompositions, \cite[Proposition~2.10]{DLV} already gives $q\ge\max\{p',2\}$ (together with cotype $q$ and Fourier type consequences; the dual statement for upper decompositions is \cite[Proposition~2.9]{DLV}). Lemma~\ref{lem:qp} complements this bound for $p>2$.
+
+The operators $D_{[a,b)}$ and the partial sums are defined for all bounded measurable functions $f$ by their Fourier coefficients. If the lower estimate holds for polynomials with constant $L$, then it holds for finite families of bounded intervals and bounded measurable $f$ with constant $3L$, by the use of de la Vall\'ee Poussin means of $f$, which have norm at most $3\norm f_p$ and the same coefficients on a given finite set.
+\leannote{\lean{Bd}, \lean{coef}, \lean{part}, \lean{LowerFin.bounded}}
+
+\section{Singular integrals on the circle}\label{sec:cz}
+
+For $0\le\rho<1$ and $e\in\{1,-1\}$ let $k_{\rho}(x)=(1-\rho e^{2\pi iex})^{-1}=\sum_{n\ge0}\rho^ne_{en}(x)$. These functions are bounded and satisfy, uniformly in $\rho$,
+\begin{equation}\label{eq:kernel}
+\abs{k_\rho(x)}\le\frac2{\abs{1-e_1(x)}},\qquad
+\abs{k_\rho(x)-k_\rho(y)}\le\frac{4\,\abs{e_1(x)-e_1(y)}}{\abs{1-e_1(x)}\,\abs{1-e_1(y)}} ,
+\end{equation}
+because $\abs{1-z}\le2\abs{1-\rho z}$ for $\abs z=1$. The use of the regularised kernels avoids principal values: all convolutions $k_\rho*f$ with bounded $f$ are defined everywhere.
+\leannote{\lean{abel}, \lean{CZKernel}, \lean{czKernel_abel}, \lean{CZKernel.diff_le}}
+
+For $k\ge0$ the dyadic intervals of level $k$ are $(\frac{j-1}{2^k},\frac j{2^k}]$. For a bounded measurable $F\colon\T\to X$ let $\operatorname{osc}_kF(t)$ be the mean of $\norm{F-F_Q}$ over the dyadic interval $Q\ni t$ of level $k$, where $F_Q$ is the mean of $F$ over $Q$, and
+\[
+F^\#=\sup_{k\ge0}\operatorname{osc}_kF .
+\]
+
+\begin{proposition}\label{prop:cz}
+Let $1<p<\infty$ and let $k$ be one of the kernels $k_\rho$. Suppose that $\norm{k*g}_p\le C\norm g_p$ for all bounded measurable $g\colon\T\to X$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{z1} $\lambda\abs{\{\norm{k*f}>\lambda\}}\le w\norm f_1$ for all $\lambda>0$ and all functions $f$ that are constant on the dyadic intervals of some level, where $w$ depends only on $p$ and $C$.
+\item\label{z2} $(k*f)^\#\le(8C+52)\norm f_\infty$ for all bounded measurable $f$.
+\end{enumerate}
+\end{proposition}
+\leannote{\lean{weakConst}, \lean{weak_type_conv}, \lean{osc_conv_le}, \lean{enorm_conv_bad_le}, \lean{lintegral_farWeight_le}}
+\begin{proof}
+\ref{z1} If $\lambda\le\norm f_1$ there is nothing to prove. Otherwise let $Q_j$ be the maximal dyadic intervals on which the mean of $\norm f$ exceeds $\lambda$; there are finitely many, as $f$ is a step function. Then $\sum_j\abs{Q_j}\le\norm f_1/\lambda$ and $f=g+\sum_jb_j$ with $b_j=(f-f_{Q_j})\one_{Q_j}$, $\norm g_\infty\le2\lambda$ and $\norm g_1\le\norm f_1$. Chebyshev's inequality in $L^p$ gives the estimate for $k*g$. Outside an arc $A_j$ around the centre $u_j$ of $Q_j$, of length at most $4\abs{Q_j}$, we may subtract $k(t-u_j)\int b_j=0$, and by \eqref{eq:kernel} $\norm{k*b_j(t)}\le26\,\frac{\abs{Q_j}}{\abs{1-e_1(t-u_j)}^2}\norm{b_j}_1$ there. The integral of $\abs{Q_j}\abs{1-e_1(t-u_j)}^{-2}$ over the complement of $A_j$ is at most $1$. Summation over $j$ yields the claim.
+
+\ref{z2} Let $Q$ be a dyadic interval with centre $u$ and $f=f_1+f_2$, where $f_1$ is the restriction of $f$ to an arc around $u$ of length at most $4\abs Q$. By H\"older's inequality the mean of $\norm{k*f_1}$ over $Q$ is at most $4C\norm f_\infty$, and by \eqref{eq:kernel} $\norm{k*f_2(t)-k*f_2(u)}\le26\norm f_\infty$ for $t\in Q$. The oscillation is at most twice the mean distance to a constant.
+\end{proof}
+
+\begin{proposition}\label{prop:fs}
+Let $F\colon\R\to X$ be continuous with period $1$ and let $0<r<\infty$. Then
+\[
+\int_\T\Bignorm{F-\int_\T F}^r\le c_r\int_\T(F^\#)^r .
+\]
+For $1<p<\infty$ and $\lambda>0$ one has $\lambda^p\abs{\{F^\#>2\lambda\}}\le\norm F_p^p$.
+\end{proposition}
+\leannote{\lean{osc}, \lean{sharp}, \lean{weak_dmax}, \lean{weak_sharp}, \lean{good_lambda}, \lean{fefferman_stein}, \lean{fsConst}}
+\begin{proof}
+Let $h=\norm{F-\int F}$ and let $M_Nh(t)$ be the maximum of the means of $h$ over the dyadic intervals of level at most $N$ that contain $t$. The weak type estimate $\lambda\abs{\{M_Nh>\lambda\}}\le\int h$ holds with constant $1$; applied to $\norm F^p$ it gives the last assertion, since $\operatorname{osc}_kF$ is at most twice the mean of $\norm F$. For $0<\gamma\le1$ and $\lambda>0$
+\[
+\abs{\{M_Nh>2\lambda\}}\le2\,\abs{\{F^\#>\gamma\lambda\}}+2\gamma\,\abs{\{M_Nh>\lambda\}} .
+\]
+To see this for small $\lambda$ note that the mean of $h$ over $\T$ is $\operatorname{osc}_0F\le F^\#$; for the other $\lambda$ consider the maximal dyadic intervals $Q$ on which the mean of $h$ exceeds $\lambda$, and the parent $Q'$ of $Q$. Multiplying by $r\lambda^{r-1}$, integrating and choosing $\gamma=2^{-r-2}$ we can absorb the last term, which is finite because $h$ is bounded. As $N\to\infty$ the means over the intervals of level $N$ converge to $h$ by continuity, and Fatou's lemma completes the proof.
+\end{proof}
+
+\section{The estimates for one interval}\label{sec:one}
+
+Suppose that $\norm{D_Jf}_p\le C\norm f_p$ for all bounded intervals $J$ of $\Z$ and all bounded measurable $f\colon\T\to X$. By summation by parts the convolutions with $k_\rho$ satisfy the same bound, so that Proposition~\ref{prop:cz} applies. We need two consequences which are uniform in $J$.
+\leannote{\lean{SingleBound}, \lean{circleNorm_abel_le}, \lean{SingleBound.abel}}
+
+\begin{lemma}\label{lem:weak}
+$\lambda\abs{\{\norm{D_Jf}>\lambda\}}\le w'\norm f_1$ for all $\lambda>0$, all bounded intervals $J$ and all dyadic step functions $f$, where $w'$ depends only on $p$ and $C$.
+\end{lemma}
+\leannote{\lean{SingleBound.weak}}
+\begin{proof}
+For $J=[a,b)$ and any $\eta>0$, the function $D_Jf$ differs from $e_a\,k_\rho*(e_{-a}f)-e_b\,k_\rho*(e_{-b}f)$ by at most $\eta\norm f_\infty$ uniformly, if $\rho$ is sufficiently close to $1$. The functions $e_{-a}f$ are not step functions, but the proof of Proposition~\ref{prop:cz}\ref{z1} uses only that $\norm f$ is constant on dyadic intervals.
+\end{proof}
+
+The bounded mean oscillation estimate of Proposition~\ref{prop:cz}\ref{z2} is not uniform for the operators $D_J$, because of the modulations. We separate the two ends of the interval by a partition of unity which is adapted to the discrete structure. For $\ell\ge1$ let
+\begin{equation}\label{eq:end}
+\chi_\ell(n)=1-\frac{n+\frac12}\ell,\qquad 0\le n<\ell,\qquad\text{so that}\qquad\chi_\ell(n)+\chi_\ell(\ell-1-n)=1 .
+\end{equation}
+
+\begin{lemma}\label{lem:ends}
+Let $\ell\ge1$. There is a trigonometric polynomial $\kappa$ with $\norm\kappa_1\le1$, $\hat\kappa(n)=\chi_\ell(n)$ for $0\le n<\ell$ and $\hat\kappa(n)=0$ for $n\ge\ell$.
+\end{lemma}
+\leannote{\lean{endCoef}, \lean{endKernel}, \lean{lintegral_endKernel_le}, \lean{endKernel_coef}}
+\begin{proof}
+Let $\kappa=\frac12(1+e_{-1})K_\ell$ with the Fej\'er kernel $K_\ell\ge0$, whose integral is $1$. Then $\hat\kappa(n)=\frac12\bigl((1-\frac{\abs n}\ell)_++(1-\frac{\abs{n+1}}\ell)_+\bigr)$, which for $0\le n<\ell$ is $\chi_\ell(n)$.
+\end{proof}
+
+This holds for all lengths, including $\ell=1$, where $\chi_1(0)=\frac12$, and for odd $\ell$. For $J=[a,a+\ell)$ put
+\[
+E_Jf=\sum_{0\le n<\ell}\chi_\ell(n)\hat f(a+n)e_n,\qquad E'_Jf=\sum_{0\le n<\ell}\chi_\ell(n)\hat f(a+\ell-1-n)e_{-n} .
+\]
+By \eqref{eq:end}, $D_Jf=e_aE_Jf+e_{a+\ell-1}E_J'f$.
+\leannote{\lean{endPart}, \lean{part_eq_ends}}
+
+\begin{lemma}\label{lem:bmo}
+For all bounded intervals $J\neq\varnothing$ and all bounded measurable $f$
+\[
+\norm{E_Jf}_p\le\norm{D_Jf}_p,\qquad(E_Jf)^\#\le(8C+52)\norm f_\infty ,
+\]
+and the same estimates hold for $E'_Jf$.
+\end{lemma}
+\leannote{\lean{circleNorm_endPart_le}, \lean{SingleBound.osc_endPart_le}}
+\begin{proof}
+The first estimate holds since $E_Jf=\kappa*(e_{-a}D_Jf)$. For the second, $E_Jf$ is the limit of $k_\rho*(\kappa*(e_{-a}f))$ as $\rho\to1$, where $\norm{\kappa*(e_{-a}f)}_\infty\le\norm f_\infty$; apply Proposition~\ref{prop:cz}\ref{z2}. For $E'_J$ use the reflected kernels.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:lower}}
+
+For $X=\{0\}$ or $r=p$ there is nothing to prove. Let $X\ne\{0\}$ have lower $\ell^q(L^p)$-decompositions. By Lemma~\ref{lem:qp}, $q\ge p$, and by Lemma~\ref{lem:riesz} the results of Section~\ref{sec:one} apply. Let $J_1,\dots,J_n$ be disjoint bounded intervals, which we may suppose to be nonempty, and let $f$ be a dyadic step function. The general case follows, since trigonometric polynomials are uniform limits of such functions and, for a fixed finite family, both sides are continuous with respect to uniform convergence. For $\sigma>0$ let
+\[
+f_\sigma=f\one_{\{\norm f\le\sigma\}},\qquad f^\sigma=f-f_\sigma,\qquad A=\norm f_r^r .
+\]
+By Fubini's theorem
+\begin{equation}\label{eq:layers}
+\int_0^\infty\sigma^{r-p-1}\norm{f_\sigma}_p^p\,\mathrm d\sigma=\frac A{p-r}\quad(r<p),\qquad
+\int_0^\infty\sigma^{r-p-1}\norm{f^\sigma}_p^p\,\mathrm d\sigma=\frac A{r-p}\quad(r>p).
+\end{equation}
+\leannote{\lean{low}, \lean{high}, \lean{lintegral_low}, \lean{lintegral_high}, \lean{exists_step_near}}
+As $q\ge p$, Minkowski's inequality in $\ell^{q/p}$ and the hypothesis for the functions $f_\sigma$ give, for $r<p$,
+\begin{equation}\label{eq:mink}
+\Bignorm{\Bigl(\int_0^\infty\sigma^{r-p-1}\norm{D_{J_i}f_\sigma}_p^p\,\mathrm d\sigma\Bigr)_i}_{\ell^{q/p}}\le(3L)^p\int_0^\infty\sigma^{r-p-1}\norm{f_\sigma}_p^p\,\mathrm d\sigma\le cA ,
+\end{equation}
+and the same is true for $r>p$ with $f^\sigma$ in place of $f_\sigma$. The constants $c$ depend on $p$, $q$, $r$ and $L$ only.
+\leannote{\lean{seqNorm_lintegral_le}, \lean{seqNorm_layers_le}, \lean{theta}, \lean{LowerFin.extrapolate_step}, \lean{LowerFin.extrapolate}}
+
+\begin{proof}[The case $r<p$]
+Let $x_i=\norm{D_{J_i}f}_r^r$ and $\beta_i=\int_0^\infty\sigma^{r-p-1}\norm{D_{J_i}f_\sigma}_p^p\,\mathrm d\sigma$. Let $\tau>0$. For each $\lambda>0$ split $f=f^{\lambda/\tau}+f_{\lambda/\tau}$, and use Lemma~\ref{lem:weak} for the first and Chebyshev's inequality in $L^p$ for the second function. Multiplication by $r\lambda^{r-1}$ and integration give
+\begin{equation}\label{eq:level}
+x_i\le c\,\tau^{r-1}A+c\,\tau^{r-p}\beta_i\qquad(\tau>0) .
+\end{equation}
+Choose $\tau$ such that the first term on the right is $\frac12x_i$, if $x_i>0$. Then
+\[
+x_i^{(p-1)/(r-1)}\le c\,A^{(p-1)/(r-1)-1}\beta_i .
+\]
+By \eqref{eq:mink} the $\ell^{q/p}$ norm of the right-hand side is at most $cA^{(p-1)/(r-1)}$. Since $x_i=\norm{D_{J_i}f}_r^r$ and
+\[
+r\cdot\frac{p-1}{r-1}\cdot\frac qp=\frac{q\,r'}{p'}=\frac q\theta ,
+\]
+this is the lower $\ell^{q/\theta}(L^r)$ estimate.
+\end{proof}
+\leannote{\lean{SingleBound.level}, \lean{optimise}, \lean{SingleBound.low_branch}}
+
+\begin{proof}[The case $r>p$]
+Here $\theta=\frac pr$. Let $c_0=8C+52$ and $\lambda>0$, and let $\sigma=\lambda/c_0$. By Lemma~\ref{lem:bmo}, $(E_{J_i}f_\sigma)^\#\le\lambda$, so by the second part of Proposition~\ref{prop:fs}
+\[
+\abs{\{(E_{J_i}f)^\#>3\lambda\}}\le\abs{\{(E_{J_i}f^\sigma)^\#>2\lambda\}}\le\lambda^{-p}\norm{E_{J_i}f^\sigma}_p^p\le\lambda^{-p}\norm{D_{J_i}f^\sigma}_p^p .
+\]
+Multiplying by $\lambda^{r-1}$, integrating, and using the first part of Proposition~\ref{prop:fs} together with $\int_\T E_{J_i}f=\chi_{\ell_i}(0)\hat f(a_i)$ we obtain
+\[
+\norm{E_{J_i}f}_r\le c\Bigl(\int_0^\infty\sigma^{r-p-1}\norm{D_{J_i}f^\sigma}_p^p\,\mathrm d\sigma\Bigr)^{1/r}+\norm{\hat f(a_i)} .
+\]
+By \eqref{eq:mink} the $\ell^{qr/p}$ norm of the first terms is at most $cA^{1/r}=c\norm f_r$. The hypothesis for one-point intervals, and $\frac{qr}p\ge q$, show that the $\ell^{qr/p}$ norm of $(\norm{\hat f(a_i)})_i$ is at most $3L\norm f_p\le3L\norm f_r$. The functions $E'_{J_i}f$ are treated in the same way, and $\norm{D_{J_i}f}_r\le\norm{E_{J_i}f}_r+\norm{E'_{J_i}f}_r$.
+\end{proof}
+\leannote{\lean{SingleBound.high_branch}, \lean{LowerFin.points}}
+
+\section{Proof of Theorem~\ref{thm:upper}}
+
+The proof of \cite[Proposition~2.3]{DLV} uses the UMD property only through the boundedness of the Riesz projection on $L^p(X)$. We repeat it in this form, with bounded functions in place of trigonometric polynomials on the dual side.
+
+\begin{proposition}\label{prop:dual}
+Let $1<p,q<\infty$ and let $X$ be a complex Banach space.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{d1} If $X^*$ has lower $\ell^{q'}(L^{p'})$-decompositions with constant $L$, then $X$ has upper $\ell^q(L^p)$-decompositions with constant $3L$.
+\item\label{d2} If $X$ has upper $\ell^q(L^p)$-decompositions and the Riesz projection is bounded on $L^p(X)$, then $X^*$ has lower $\ell^{q'}(L^{p'})$-decompositions.
+\end{enumerate}
+\end{proposition}
+\leannote{\lean{LowerFin.upper_of_dual}, \lean{UpperFin.lower_dual}, \lean{Norming}, \lean{Norming.holder}, \lean{Norming.exists_norming}, \lean{integral_pairing}}
+\begin{proof}
+For $f$ with values in $X$ and bounded $g$ with values in $X^*$ let $\langle f,g\rangle=\int_\T\langle f(t),g(t)\rangle\,\mathrm dt$. If $f$ is a trigonometric polynomial, then $\langle f,g\rangle=\sum_n\langle\hat f(n),\hat g(-n)\rangle$, and for every $\eta>0$ there is a bounded measurable, even countably valued, $g$ with $\norm g_{p'}\le1$ and $\operatorname{Re}\langle f,g\rangle\ge\norm f_p-\eta$; the values of $g$ are almost norming functionals. The same holds with the roles of $X$ and $X^*$ interchanged, as $X$ norms $X^*$.
+
+\ref{d1} Let the disjoint intervals $J_i$ contain the frequencies of $f$. For $g$ as above
+\[
+\operatorname{Re}\langle f,g\rangle=\operatorname{Re}\sum_i\langle D_{J_i}f,D_{-J_i}g\rangle\le\Bigl(\sum_i\norm{D_{J_i}f}_p^q\Bigr)^{1/q}\Bigl(\sum_i\norm{D_{-J_i}g}_{p'}^{q'}\Bigr)^{1/q'} ,
+\]
+and the last factor is at most $3L$.
+
+\ref{d2} Let $h$ be a trigonometric polynomial with values in $X^*$. For each $i$ choose a bounded function $u_i$ with values in $X$ and $\norm{u_i}_p\le1$ which almost norms $D_{J_i}h$, and let $f=\sum_i\alpha_iD_{-J_i}u_i$ with $\alpha_i\ge0$, $\sum_i\alpha_i^q\le1$. Then $\sum_i\alpha_i\langle D_{J_i}h,u_i\rangle=\langle h,f\rangle\le\norm h_{p'}\norm f_p$. By hypothesis $\norm f_p\le U(\sum_i\alpha_i^q\norm{D_{-J_i}u_i}_p^q)^{1/q}\le UC$. Take the supremum over $(\alpha_i)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+By Proposition~\ref{prop:dual}\ref{d2}, $X^*$ has lower $\ell^{q'}(L^{p'})$-decompositions. The number $\theta$ in \eqref{eq:theta} does not change if $p$ and $r$ are replaced by $p'$ and $r'$. By Theorem~\ref{thm:lower} $X^*$ has lower $\ell^{s'}(L^{r'})$-decompositions with $s'=q'/\theta$, and Proposition~\ref{prop:dual}\ref{d1} completes the proof.
+\end{proof}
+\leannote{\lean{theta_conj}, \lean{HasUpper.extrapolate}}
+
+In the formal statement the exponent $s$ is described by $1-\frac1s=\theta(1-\frac1q)$.
+
+\section{The circle and the line}\label{sec:line}
+
+\begin{proposition}\label{prop:finiteline}
+Let $1<p<\infty$ and $0<q\le\infty$. If the lower \textup(upper\textup) estimate \eqref{eq:decomp} holds on $\T$ with constant $C$ for finite families of disjoint bounded intervals as in Lemma~\ref{lem:finite}, then it holds with constant $C$ on $\R$ for all finite families of disjoint intervals $[a_i,b_i)$ and all $f=g^\vee$, $g\in C_c^\infty(\R;X)$, where in the upper case the intervals are supposed to contain the set $\{g\ne0\}$.
+\end{proposition}
+\leannote{\lean{LowerLineFin}, \lean{UpperLineFin}, \lean{LowerFin.line}, \lean{UpperFin.line}, \lean{tendsto_circleNorm}}
+\begin{proof}
+This is the transference argument of \cite[Section~6]{SF}. For $M\ge1$ let $f_M(t)=\frac1M\sum_ng(\frac nM)e_n(t)$ and $I_i=\{n:a_i\le\frac nM<b_i\}$. The functions $H_M(x)=D_{I_i}f_M(x/M)$ converge pointwise to $D_{[a_i,b_i)}f$, as Riemann sums, and $\norm{H_M(x)}\le c(1+\abs x)^{-1}$ for $\abs x\le\frac M2$ by summation by parts, uniformly in $M$. Since $p>1$, dominated convergence gives $M^{1/p}\norm{D_{I_i}f_M}_{L^p(\T)}\to\norm{D_{[a_i,b_i)}f}_{L^p(\R)}$. Apply the estimate on $\T$ to $f_M$, multiply by $M^{1/p}$ and let $M\to\infty$. For a finite family the $\ell^q$ norm is continuous, also for $q=\infty$.
+\end{proof}
+
+\begin{proposition}\label{prop:infinite}
+Let $1<p<\infty$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item\label{i1} Let $0<q\le\infty$. If the lower estimate on $\R$ holds for finite families as in Proposition~\ref{prop:finiteline}, then it holds with the same constant for all disjoint families of intervals.
+\item\label{i2} Let $1\le q\le\infty$. If the upper estimate on $\R$ holds for finite families as in Proposition~\ref{prop:finiteline}, then it holds with the same constant for all countable partitions of $\R$ into intervals.
+\end{enumerate}
+\end{proposition}
+\leannote{\lean{LowerLineFin.family}, \lean{UpperLineFin.countable}, \lean{BddLip.small_interval}, \lean{IsSubdivision}, \lean{exists_subdivision_of_cover}}
+\begin{proof}
+Let $f=g^\vee$ and let $[-R,R)$ contain the support of $g$. Every $J$ may be intersected with $[-R,R)$, and $D_Jf$ does not depend on the end points of $J$. So \ref{i1} follows by taking suprema over finite subfamilies.
+
+\ref{i2} The function $D_Wf$ is bounded by a multiple of $\min\{\abs W,(1+\abs x)^{-1}\}$, uniformly in the intervals $W\subseteq[-R,R)$, and hence $\norm{D_Wf}_p\to0$ as $\abs W\to0$. Let $\cI$ be a countable partition and let $F$ be the set of points that are not interior to any $J\in\cI$. Every $J$ contains at most two points of $F$, so $F$ is countable. Let $\eps>0$ and choose $\eps_y>0$ with $\sum_{y\in F}\eps_y\le\eps$, and open intervals $V_y\ni y$ such that $\norm{D_Wf}_p\le\eps_y$ for all intervals $W\subseteq V_y$. The interiors of the $J\in\cI$ and the $V_y$, $y\in F$, form an open cover of $\R$ by intervals. By compactness $[-R,R)$ can be divided into finitely many intervals $W_\iota=[a_\iota,b_\iota)$, labelled by \emph{different} members $V_\iota$ of the cover, with $[a_\iota,b_\iota]\subseteq V_\iota$: take a fine subdivision and proceed from left to right; if the label of the next piece has occurred before, then all pieces since then are contained in the same member of the cover and are united.
+
+The estimate for the family $(W_\iota)$ gives $\norm f_p\le C\norm{(\norm{D_{W_\iota}f}_p)_\iota}_{\ell^q}$. If $\iota=y\in F$, then $\norm{D_{W_y}f}_p\le\eps_y$. If $\iota=J\in\cI$, then $J\cap[-R,R)$ is the disjoint union of $W_J$ and the intervals $J\cap W_y$, because $J$ does not meet $W_{J'}\subseteq J'$ for $J'\ne J$. Hence
+\[
+\norm{D_{W_J}f}_p\le\norm{D_Jf}_p+\sum_y\norm{D_{J\cap W_y}f}_p .
+\]
+If $J\cap W_y\neq\varnothing$, then $J$ contains an end point of $W_y$, since $J$ contains also the points of $W_J$ outside $W_y$. Therefore each $y$ occurs in these sums for at most two $J$, and every term is at most $\eps_y$. By the triangle inequality in $\ell^q$ and $\norm\cdot_{\ell^q}\le\norm\cdot_{\ell^1}$ we obtain $\norm f_p\le C\bigl(\norm{(\norm{D_Jf}_p)_{J\in\cI}}_{\ell^q}+3\eps\bigr)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:line}]
+Partitions into intervals of positive length are countable. So one direction follows from Lemma~\ref{lem:finite}, Proposition~\ref{prop:finiteline} and Proposition~\ref{prop:infinite}. For the other direction let $\nu(\xi)$ be the integer nearest to $\xi$, $\nu(\xi)=\lfloor\xi+\frac12\rfloor$. If $\cI$ is a partition of $\Z$ into intervals, then the sets $\nu^{-1}(J)$, $J\in\cI$, form a partition of $\R$ into intervals of positive length. Let $f=\sum_{n\in S}c_ne_n$ and let $\varphi\in C_c^\infty(\R)$, $\varphi\ge0$, $\varphi\neq0$, be supported in $(-\frac14,\frac14)$, $W=\varphi^\vee$ and
+\[
+g_N(\xi)=\sum_{n\in S}N\varphi(N(\xi-n))c_n .
+\]
+Then $D_{\nu^{-1}(J)}g_N^\vee(x)=W(x/N)D_Jf(x)$, and
+\[
+N^{-1/p}\norm{D_{\nu^{-1}(J)}g_N^\vee}_{L^p(\R)}\to\norm W_{L^p(\R)}\norm{D_Jf}_{L^p(\T)}\qquad(N\to\infty),
+\]
+since $x\mapsto\norm{D_Jf(x)}^p$ has period $1$. Only finitely many $J\in\cI$ contain a point of $S$, and for the others both sides vanish. Insert $g_N^\vee$ into the estimate on the line and let $N\to\infty$.
+\end{proof}
+\leannote{\lean{IsLinePartition.countable}, \lean{nearInt}, \lean{isLinePartition_preimage}, \lean{window}, \lean{bumpSum}, \lean{tendsto_lineNorm_bumpSum}, \lean{tendsto_freqPart}, \lean{LowerLine.circle}, \lean{UpperLine.circle}}
+
+\section{Proof of Theorem~\ref{thm:necessary}}
+
+\emph{The Riesz projection.} The estimate \eqref{eq:rubio} for one interval says that $\norm{D_{[a,b)}f}_p\le C\norm f_p$ on the line, which is the lower estimate with $q=\infty$ for finite families. By Proposition~\ref{prop:infinite}\ref{i1}, Theorem~\ref{thm:line} and Lemma~\ref{lem:riesz} the Riesz projection is bounded on $L^p(X)$.
+
+\emph{Cotype.} The proof in \cite{DLV26} uses complex signs, for which the random sums $\sum_n\eps_ne_{3n}(t)x_n$ and $\sum_n\eps_nx_n$ have the same distribution. We use real signs and the contraction principle.
+
+\begin{lemma}\label{lem:contraction}
+Let $x_1,\dots,x_n\in X$, $1\le p<\infty$ and $u_j\in\C$, $\abs{u_j}\le1$. Then
+\[
+\E\Bignorm{\sum_j\eps_ju_jx_j}^p\le2^p\,\E\Bignorm{\sum_j\eps_jx_j}^p .
+\]
+For real $u_j$ the inequality holds without the factor $2^p$.
+\end{lemma}
+\leannote{\lean{contraction_real}, \lean{contraction_complex}}
+\begin{proof}
+For real $u_j$ the left-hand side is convex in each $u_j\in[-1,1]$, and is unchanged if $u_j$ is replaced by $-u_j$. So it is largest for $\abs{u_j}=1$, where it equals the right-hand side. In general consider real and imaginary parts and use $\norm{y+iz}^p\le2^p(\frac12\norm y^p+\frac12\norm z^p)$.
+\end{proof}
+
+Let $W=\varphi^\vee$ be as in the proof of Theorem~\ref{thm:line}. Choose a sign vector $\eps$ and apply \eqref{eq:rubio} to $f=W\sum_{0\le j<N}\eps_je_jx_j$ and the intervals $[j-\frac12,j+\frac12)$, for which $D_{J_j}f=W\eps_je_jx_j$. This gives
+\begin{equation}\label{eq:coeff}
+\Bigl(\sum_j\norm{x_j}^q\Bigr)^{p/q}\int_\R\abs W^p\le C^p\int_\R\abs{W(t)}^p\Bignorm{\sum_j\eps_je_j(t)x_j}^p\,\mathrm dt .
+\end{equation}
+Take the mean over $\eps$ and use Lemma~\ref{lem:contraction} for each $t$. We obtain $(\sum_j\norm{x_j}^q)^{1/q}\le2C(\E\norm{\sum_j\eps_jx_j}^p)^{1/p}$. By the Kahane--Khintchine inequality
+\[
+\Bigl(\E\Bignorm{\sum_j\eps_jx_j}^p\Bigr)^{1/p}\le3p\,8^{1/2}\Bigl(\E\Bignorm{\sum_j\eps_jx_j}^2\Bigr)^{1/2},
+\]
+for which we use the proof in \cite{SF}, the cotype inequality \eqref{eq:cotype} holds with $C'=6p\,8^{1/2}C$. This proves Theorem~\ref{thm:necessary}.
+\leannote{\lean{RubioBound.coefficients}, \lean{signAvg}, \lean{radNorm}, \lean{kahane_khintchine}}
+
+\section{Schatten classes}
+
+Let $H$ be a complex Hilbert space and $1\le t<\infty$. For a bounded operator $A$ on $H$ let
+\begin{equation}\label{eq:schatten}
+\norm A_t=\sup\Bigl(\sum_{i=1}^N\abs{\langle f_i,Ae_i\rangle}^t\Bigr)^{1/t}\in[0,\infty] ,
+\end{equation}
+where the supremum is over all $N$ and all orthonormal families $(e_i)_{i\le N}$ and $(f_i)_{i\le N}$ in $H$, and let $S^t(H)$ be the space of all $A$ with $\norm A_t<\infty$. For $A$ in the usual Schatten class, that is, for compact $A$ with singular values in $\ell^t$, the right-hand side of \eqref{eq:schatten} is the $\ell^t$ norm of the singular values; see \cite[Chapter~2]{Simon} and the beginning of \cite[Section~4]{Bhunia}. Conversely, $\norm A_t<\infty$ implies that $A$ belongs to the usual class. Indeed, if $A$ is not compact, then for some $\delta>0$ the range $E$ of the spectral projection of $\abs A$ for $[\delta,\infty)$ is infinite-dimensional, and $\norm{Ae}\ge\delta\norm e$ for $e\in E$. Choose inductively unit vectors $e_i\in E$ that are orthogonal to $e_k$ and $A^*Ae_k$ for all $k<i$, and let $f_i=Ae_i/\norm{Ae_i}$. Both families are orthonormal and $\langle f_i,Ae_i\rangle\ge\delta$, so $\norm A_t=\infty$. If $A$ is compact, the families of a singular value decomposition show that the singular values lie in $\ell^t$. In the formal development \eqref{eq:schatten} is the definition, and the next proposition shows that it is the usual norm for operators of finite rank, to which we need to apply it.
+
+\begin{proposition}\label{prop:schatten}
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $S^t(H)$ is a complete normed space and $\norm A\le\norm A_t$.
+\item\label{s2} If $(u_k)_{k\le n}$ and $(v_k)_{k\le n}$ are orthonormal and $s_k\ge0$, then the operator $A=\sum_ks_k\langle v_k,\cdot\rangle u_k$ satisfies $\norm A_t=(\sum_ks_k^t)^{1/t}$.
+\end{enumerate}
+\end{proposition}
+\leannote{\lean{schattenENorm}, \lean{SchattenClass}, \lean{schattenENorm_add_le}, \lean{enorm_le_schattenENorm}, \lean{finiteRank}, \lean{schattenENorm_finiteRank}}
+\begin{proof}
+The triangle inequality is that of $\ell^t$, and $N=1$ gives $\norm A\le\norm A_t$. A Cauchy sequence in $S^t(H)$ converges in the operator norm, and the finite sums in \eqref{eq:schatten} are continuous in $A$; this gives completeness. In \ref{s2} the lower bound is the choice $e_i=v_i$, $f_i=u_i$. For the upper bound let $m_{ik}=\frac12\bigl(\abs{\langle f_i,u_k\rangle}^2+\abs{\langle v_k,e_i\rangle}^2\bigr)$. By Bessel's inequality $\sum_im_{ik}\le1$ and $\sum_km_{ik}\le1$. By the convexity of $x\mapsto x^t$ $\abs{\langle f_i,Ae_i\rangle}^t\le(\sum_km_{ik}s_k)^t\le\sum_km_{ik}s_k^t$, and we sum over $i$.
+\end{proof}
+
+\begin{proposition}\label{prop:growth}
+Suppose that $\dim H\ge N$ and that $(\sum_{j\le N}\norm{x_j}^q)^{1/q}\le C'(\E\norm{\sum_j\eps_jx_j}^2)^{1/2}$ for all $x_1,\dots,x_N\in S^t(H)$. Then $C'\ge N^{\frac1q-\frac1t}$.
+\end{proposition}
+\leannote{\lean{diagUnit}, \lean{norm_diagUnit}, \lean{norm_signed_diagUnit}, \lean{schatten_cotype_constant}}
+\begin{proof}
+Let $x_j=\langle e_j,\cdot\rangle e_j$ with orthonormal $e_j$. Then $\norm{x_j}_t=1$ and $\norm{\sum_j\eps_jx_j}_t=N^{1/t}$ for all signs, by Proposition~\ref{prop:schatten}\ref{s2} with $s_j=1$, $v_j=e_j$ and $u_j=\eps_je_j$.
+\end{proof}
+
+Theorem~\ref{thm:schatten} follows from Proposition~\ref{prop:growth} for $N\to\infty$ and Theorem~\ref{thm:necessary}, since $S^t(H)$ is a complex Banach space.
+
+\section{Extremal families and numerical checks}\label{sec:numerics}
+
+For $X=\C$ and $p=q=2$ Theorems~\ref{thm:lower} and~\ref{thm:upper} give lower $\ell^s(L^r)$-decompositions with $s=\max\{r,r'\}$ and upper ones with $s=\min\{r,r'\}$. These exponents cannot be improved. Let $D_N=\sum_{0\le n<N}e_n$, so that $\norm{D_N}_r$ is comparable to $N^{1/r'}$, and let $f_N$ be the function of Lemma~\ref{lem:qp} with $N$ parts. The parts $e_n$ of $D_N$ have norm $1$. The parts of $f_N$ have norm $\norm{K_N}_r$, comparable to $N^{1/r'}$, and $\norm{f_N}_r$ is comparable to $N$, since $\abs{f_N}\le N$ and $\norm{f_N}_2^2=N\norm{K_N}_2^2\ge cN^2$ (for $r<2$ use H\"older's inequality between $L^r$ and $L^\infty$). So the quotient of the $\ell^s$ norm of the norms of the parts and the norm of the function is comparable to $N^{1/s-1/r'}$ for $D_N$ and to $N^{1/s-1/r}$ for $f_N$. The lower estimate requires $s\ge\max\{r,r'\}$ and the upper estimate $s\le\min\{r,r'\}$. The half coming from $f_N$ is formalised in Lemma~\ref{lem:qp}, while the half coming from $D_N$ is contained in \cite[Propositions~2.9 and~2.10]{DLV}.
+
+The script \nolinkurl{scripts/verify_interval_decompositions_endpoint_extrapolation_and_rubio_cotype.py} evaluates these quotients in floating-point arithmetic, for $D_N$ cut into blocks of length $1$ and $8$ with $N\le2^{14}$ and for $f_N$ with $N\le2^7$. At the exponents of the theorems they are bounded and do not decay. For false exponents, beyond the endpoint by the factors $0.5$ and $0.8$, the same test rejects them, and they grow with the predicted power of $N$. The script also checks the relations between the exponents, the norm and the coefficients of the kernels in Lemma~\ref{lem:ends} for all $\ell\le33$ and some larger values, the identities \eqref{eq:layers}, the test functions of Lemma~\ref{lem:qp}, and Proposition~\ref{prop:schatten}. The checks are not part of any proof, and the remarks of this section are not formalised.
+
+\section{Index of the formal development}\label{sec:index}
+
+The names are relative to the namespace \nolinkurl{IntervalDecompositionExtrapolation}. The list contains all declarations except those generated automatically.
+
+% index begin
+\medskip\noindent\textbf{Module} \texttt{Circle} (74 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{circ},
+\lean{instIsProbabilityMeasureRealCirc},
+\lean{expi},
+\lean{norm_expi},
+\lean{expi_add},
+\lean{expi_zero},
+\lean{expi_neg_mul},
+\lean{expi_natCast_mul},
+\lean{expi_intCast},
+\lean{expi_add_intCast},
+\lean{conj_expi},
+\lean{continuous_expi},
+\lean{integral_expi_int},
+\lean{Bd},
+\lean{Bd.integrable},
+\lean{Bd.add},
+\lean{Bd.sub},
+\lean{Bd.sum},
+\lean{Bd.indicator},
+\lean{bd_const},
+\lean{circleNorm},
+\lean{circleNorm_rpow},
+\lean{circleNorm_le_iff},
+\lean{circleNorm_le_bound},
+\lean{Bd.exists_enorm},
+\lean{Bd.circleNorm_ne_top},
+\lean{circleNorm_add_le},
+\lean{circleNorm_congr},
+\lean{circleNorm_mono},
+\lean{circleNorm_mono_exponent},
+\lean{fatou_rpow},
+\lean{trigPoly},
+\lean{continuous_trigPoly},
+\lean{norm_trigPoly_le},
+\lean{bd_trigPoly},
+\lean{trigPoly_periodic},
+\lean{Bd.expi_smul},
+\lean{Bd.const_smul},
+\lean{circleNorm_expi_smul},
+\lean{circleNorm_const_smul},
+\lean{coef},
+\lean{integrable_expi_smul},
+\lean{integrable_coef},
+\lean{coef_add},
+\lean{coef_expi_smul},
+\lean{norm_coef_le},
+\lean{coef_trigPoly},
+\lean{conv},
+\lean{integrable_conv},
+\lean{conv_add},
+\lean{conv_sum},
+\lean{continuous_conv},
+\lean{conv_trigPoly},
+\lean{lintegral_period},
+\lean{lintegral_circ_sub_right},
+\lean{lintegral_circ_sub_left},
+\lean{lintegral_mul_rpow_le},
+\lean{young},
+\lean{tri},
+\lean{tri_zero},
+\lean{tri_eq_zero},
+\lean{tri_of_le},
+\lean{fejer},
+\lean{card_diff},
+\lean{fejer_eq},
+\lean{lintegral_fejer},
+\lean{exists_norm_trigPoly},
+\lean{part},
+\lean{trigPoly_congr},
+\lean{trigPoly_subset},
+\lean{part_add},
+\lean{bd_part},
+\lean{part_trigPoly},
+\lean{exists_reproducing}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Dyadic} (68 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{lintegral_Ioo_rpow},
+\lean{lintegral_Ici_rpow},
+\lean{measurable_ofReal_rpow},
+\lean{layer_high},
+\lean{layer_low},
+\lean{layer},
+\lean{idx},
+\lean{cell},
+\lean{mem_cell},
+\lean{mem_cell_idx},
+\lean{measurable_idx},
+\lean{measurableSet_cell},
+\lean{idx_congr},
+\lean{cell_subset},
+\lean{volume_cell},
+\lean{two_pow_mul_inv},
+\lean{idx_mem},
+\lean{cell_subset_unit},
+\lean{unit_eq_biUnion},
+\lean{pairwiseDisjoint_cell},
+\lean{lintegral_circ_cells},
+\lean{setLIntegral_cell_circ},
+\lean{dmean},
+\lean{measurable_range_sup},
+\lean{dmean_congr},
+\lean{measurable_dmean},
+\lean{dmean_mono},
+\lean{dmean_const},
+\lean{dmean_add_const},
+\lean{dmean_succ_le},
+\lean{dmean_zero},
+\lean{setLIntegral_dmean},
+\lean{IsLevel},
+\lean{IsLevel.measurableSet},
+\lean{lintegral_level},
+\lean{stopSet},
+\lean{isLevel_stopSet},
+\lean{stopSet_disjoint},
+\lean{dmax},
+\lean{lt_dmax_iff},
+\lean{dmean_le_dmax},
+\lean{measurable_dmax},
+\lean{lt_dmax_eq},
+\lean{weak_dmax},
+\lean{avg},
+\lean{osc},
+\lean{Bd.integrableOn_cell},
+\lean{avg_congr},
+\lean{osc_congr},
+\lean{measurable_osc},
+\lean{enorm_avg_sub_le},
+\lean{osc_le},
+\lean{osc_add_le},
+\lean{sharp},
+\lean{osc_le_sharp},
+\lean{lt_sharp_iff},
+\lean{measurable_sharp},
+\lean{dmean_rpow_le},
+\lean{weak_sharp},
+\lean{good_lambda},
+\lean{dmean_ne_top},
+\lean{dmax_le_of_bound},
+\lean{fsConst},
+\lean{sharp_ne_top},
+\lean{fsConst_ne_top},
+\lean{lintegral_dmax_le},
+\lean{tendsto_dmean},
+\lean{fefferman_stein}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{CalderonZygmund} (29 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{norm_expi_sub_expi},
+\lean{norm_one_sub_expi_neg},
+\lean{norm_one_sub_expi_eq},
+\lean{norm_one_sub_expi_le},
+\lean{le_norm_one_sub_expi},
+\lean{periodic_chord},
+\lean{nearArc},
+\lean{measurableSet_nearArc},
+\lean{circ_nearArc_le},
+\lean{farWeight},
+\lean{measurable_farWeight},
+\lean{lintegral_farWeight_le},
+\lean{CZKernel},
+\lean{CZKernel.diff_le},
+\lean{center},
+\lean{chord_center_le},
+\lean{ofReal_half_pow},
+\lean{enorm_conv_bad_le},
+\lean{osc_conv_le},
+\lean{weakConst},
+\lean{weakConst_ne_top},
+\lean{weak_type_conv},
+\lean{abel},
+\lean{norm_one_sub_expi_unit},
+\lean{abel_lower},
+\lean{abel_ne_zero},
+\lean{czKernel_abel},
+\lean{hasSum_abel},
+\lean{circleNorm_abel_le}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Decompositions} (40 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{seqNorm},
+\lean{seqNorm_top},
+\lean{seqNorm_of_ne_top},
+\lean{seqNorm_ofReal},
+\lean{seqNorm_mono},
+\lean{seqNorm_comp_le},
+\lean{seqNorm_comp_eq},
+\lean{seqNorm_zero},
+\lean{le_seqNorm},
+\lean{seqNorm_unique},
+\lean{seqNorm_const_mul},
+\lean{seqNorm_rpow},
+\lean{seqNorm_add_le},
+\lean{seqNorm_antitone},
+\lean{freqPart},
+\lean{IsIntervalPartition},
+\lean{LowerPartition},
+\lean{UpperPartition},
+\lean{HasLower},
+\lean{HasUpper},
+\lean{RieszBounded},
+\lean{LowerFin},
+\lean{UpperFin},
+\lean{freqPart_eq_zero},
+\lean{circleNorm_zero},
+\lean{freqPart_Ico},
+\lean{exists_Ico_of_ordConnected},
+\lean{exists_finite_family},
+\lean{LowerFin.family},
+\lean{UpperFin.family},
+\lean{exists_partition_of_family},
+\lean{lowerPartition_iff_lowerFin},
+\lean{upperPartition_iff_upperFin},
+\lean{LowerFin.antitone},
+\lean{LowerFin.single},
+\lean{LowerFin.rieszBounded},
+\lean{circleNorm_shift},
+\lean{RieszBounded.lowerFin},
+\lean{LowerFin.bounded},
+\lean{LowerFin.bounded_single}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{IntervalEstimates} (31 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{Step},
+\lean{Step.dmean},
+\lean{low},
+\lean{high},
+\lean{low_add_high},
+\lean{Step.low},
+\lean{Step.high},
+\lean{enorm_low_le},
+\lean{enorm_low_rpow},
+\lean{enorm_high_rpow},
+\lean{ofReal_norm_rpow_mul},
+\lean{lintegral_high},
+\lean{lintegral_low},
+\lean{SingleBound},
+\lean{exists_abel_parameter},
+\lean{part_Ico_eq},
+\lean{SingleBound.abel},
+\lean{SingleBound.weak},
+\lean{endCoef},
+\lean{endPart},
+\lean{part_eq_ends},
+\lean{endKernel},
+\lean{lintegral_endKernel_le},
+\lean{endKernel_coef},
+\lean{sum_end},
+\lean{continuous_endPart},
+\lean{bd_endPart},
+\lean{endPart_add},
+\lean{circleNorm_endPart_le},
+\lean{enorm_conv_le_bound},
+\lean{SingleBound.osc_endPart_le}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Necessity} (4 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{sum_norm_fejer_translates},
+\lean{lintegral_fejer_rpow_ge},
+\lean{LowerFin.test},
+\lean{LowerFin.exponent_ge}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Extrapolation} (26 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{sum_lintegral_le},
+\lean{seqNorm_ne_top},
+\lean{seqNorm_lintegral_le},
+\lean{seqNorm_layers_le},
+\lean{optimise},
+\lean{measurable_lintegral_high},
+\lean{chebyshev_rpow},
+\lean{SingleBound.level},
+\lean{SingleBound.low_branch},
+\lean{integral_endPart},
+\lean{SingleBound.high_branch},
+\lean{theta},
+\lean{theta_pos},
+\lean{theta_of_le},
+\lean{theta_of_ge},
+\lean{theta_le_one},
+\lean{div_ofReal_div},
+\lean{LowerFin.singleBound},
+\lean{LowerFin.points},
+\lean{LowerFin.extrapolate_step},
+\lean{exists_step_near},
+\lean{LowerFin.extrapolate},
+\lean{HasLower.extrapolate},
+\lean{HasLower.rieszBounded},
+\lean{hasLower_top_iff},
+\lean{RieszBounded.exponent}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{LineTransference} (67 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{norm_expi_sub_le},
+\lean{linePart},
+\lean{circlePow},
+\lean{linePow},
+\lean{summation_by_parts},
+\lean{norm_geometric_sum_le},
+\lean{sum_Ico_eq_range},
+\lean{sample},
+\lean{latticeIco},
+\lean{mem_latticeIco},
+\lean{BddLip},
+\lean{BddLip.nonneg},
+\lean{BddLip.continuous},
+\lean{trigPoly_sample},
+\lean{norm_trigPoly_sample_le},
+\lean{norm_riemann_sub_le},
+\lean{tendsto_riemann},
+\lean{norm_linePart_le},
+\lean{circlePow_nonneg},
+\lean{linePow_nonneg},
+\lean{circlePow_eq_scaled},
+\lean{tendsto_circlePow},
+\lean{exists_bddLip},
+\lean{exists_support_Ico},
+\lean{linePart_univ},
+\lean{sampleSupport},
+\lean{trigPoly_sampleSupport},
+\lean{disjoint_lattice},
+\lean{bump},
+\lean{window},
+\lean{bump_eq_zero},
+\lean{integrable_bump},
+\lean{continuous_window},
+\lean{window_decay},
+\lean{window_zero_ne},
+\lean{window_rpow_le},
+\lean{continuous_window_rpow},
+\lean{integrable_window_rpow},
+\lean{integral_window_rpow_pos},
+\lean{tendsto_weight_average},
+\lean{tendsto_window_average},
+\lean{bumpSum},
+\lean{contDiff_bumpSum},
+\lean{bump_scaled_eq_zero},
+\lean{bumpSum_eq_zero},
+\lean{hasCompactSupport_bumpSum},
+\lean{integral_bump_scaled},
+\lean{integrable_bump_scaled},
+\lean{linePart_bumpSum},
+\lean{tendsto_linePow_bumpSum},
+\lean{lineNorm},
+\lean{lineNorm_zero},
+\lean{eLpNorm_eq_ofReal},
+\lean{memLp_of_decay},
+\lean{Bd.memLp},
+\lean{circleNorm_eq_ofReal},
+\lean{tendsto_seqNorm},
+\lean{ofReal_scaled},
+\lean{BddLip.continuous_linePart},
+\lean{BddLip.decay},
+\lean{BddLip.memLp_linePart},
+\lean{tendsto_circleNorm},
+\lean{tendsto_lineNorm_bumpSum},
+\lean{LowerLineFin},
+\lean{UpperLineFin},
+\lean{LowerFin.line},
+\lean{UpperFin.line}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{LinePartitions} (35 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{IsLinePartition},
+\lean{LowerLine},
+\lean{UpperLine},
+\lean{countable_diff_interior},
+\lean{ordConnected_interior},
+\lean{IsLinePartition.countable},
+\lean{exists_support_nonneg},
+\lean{linePart_inter},
+\lean{exists_Ico_linePart},
+\lean{disjoint_Ico_of_Ioo},
+\lean{seqNorm_le_of_finite},
+\lean{LowerLineFin.family},
+\lean{BddLip.small},
+\lean{BddLip.small_interval},
+\lean{aestronglyMeasurable_linePart},
+\lean{IsSubdivision},
+\lean{IsSubdivision.insert},
+\lean{exists_subdivision},
+\lean{exists_subdivision_of_cover},
+\lean{UpperLineFin.countable},
+\lean{nearInt},
+\lean{monotone_nearInt},
+\lean{nearInt_eq},
+\lean{nearInt_surjective},
+\lean{isLinePartition_preimage},
+\lean{tendsto_freqPart},
+\lean{tendsto_whole},
+\lean{linePart_bumpSum_eq_zero},
+\lean{finite_relevant},
+\lean{window_const},
+\lean{LowerLine.circle},
+\lean{UpperLine.circle},
+\lean{lowerLine_iff_lowerPartition},
+\lean{upperLine_iff_upperPartition},
+\lean{not_upper_all_partitions}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Duality} (13 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{Norming},
+\lean{norming_dual},
+\lean{norming_predual},
+\lean{integrable_pairing},
+\lean{Norming.holder},
+\lean{Norming.exists_norming},
+\lean{integral_pairing},
+\lean{mem_reflect},
+\lean{disjoint_reflect},
+\lean{LowerFin.upper_of_dual},
+\lean{UpperFin.lower_dual},
+\lean{theta_conj},
+\lean{HasUpper.extrapolate}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Signs} (17 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{sgn},
+\lean{sgn_true},
+\lean{sgn_false},
+\lean{sgn_not},
+\lean{sgn_mul_self},
+\lean{abs_sgn},
+\lean{sgn_beq},
+\lean{signAvg},
+\lean{signAvg_mono},
+\lean{signAvg_nonneg},
+\lean{signAvg_const},
+\lean{signAvg_add},
+\lean{signAvg_mul_left},
+\lean{signAvg_equiv},
+\lean{twist},
+\lean{signAvg_twist},
+\lean{signAvg_succ}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{KahaneKhintchine} (37 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{listAvg},
+\lean{ind},
+\lean{ind_nonneg},
+\lean{ind_le_one},
+\lean{ind_neg},
+\lean{listAvg_mono_of_norm_le},
+\lean{listAvg_mono},
+\lean{listAvg_const},
+\lean{listAvg_add},
+\lean{listAvg_mul_left},
+\lean{listAvg_sum},
+\lean{listAvg_nonneg},
+\lean{listAvg_neg},
+\lean{listAvg_append},
+\lean{tail},
+\lean{tail_nonneg},
+\lean{ind_le_add},
+\lean{tail_suffix_le},
+\lean{hit},
+\lean{hit_nonneg},
+\lean{one_le_two_mul_listAvg},
+\lean{hit_le},
+\lean{listAvg_le_hit_mul},
+\lean{tail_add_le},
+\lean{signAvg_eq_listAvg},
+\lean{signAvg_max_eq_hit},
+\lean{levy_inequality},
+\lean{kahane_tail_inequality},
+\lean{tail_multiple_le},
+\lean{rpow_le_exp_bound},
+\lean{exp_third_le},
+\lean{listAvg_rpow_le},
+\lean{radNorm},
+\lean{kahane_khintchine},
+\lean{radNorm_le_first},
+\lean{radNorm_le_second},
+\lean{radNorm_second_le}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Rubio} (10 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{RubioBound},
+\lean{HasRubio},
+\lean{HasCotype},
+\lean{RubioBound.single},
+\lean{HasRubio.rieszBounded},
+\lean{norm_convex_rpow_le},
+\lean{contraction_real},
+\lean{contraction_complex},
+\lean{RubioBound.coefficients},
+\lean{HasRubio.hasCotype}.\par}
+
+\medskip\noindent\textbf{Module} \texttt{Schatten} (36 declarations).
+{\footnotesize\raggedright\sloppy
+\lean{diagEntries},
+\lean{schattenENorm},
+\lean{le_schattenENorm},
+\lean{schattenENorm_le},
+\lean{schattenENorm_zero},
+\lean{schattenENorm_add_le},
+\lean{schattenENorm_smul},
+\lean{enorm_le_schattenENorm},
+\lean{schattenSubmodule},
+\lean{SchattenClass},
+\lean{SchattenClass.instAddCommGroup},
+\lean{SchattenClass.instModuleComplex},
+\lean{SchattenClass.op},
+\lean{SchattenClass.op_ne_top},
+\lean{SchattenClass.op_add},
+\lean{SchattenClass.op_sub},
+\lean{SchattenClass.op_smul},
+\lean{SchattenClass.op_zero},
+\lean{SchattenClass.op_injective},
+\lean{SchattenClass.instNorm},
+\lean{SchattenClass.norm_def},
+\lean{SchattenClass.core},
+\lean{SchattenClass.instNormedAddCommGroup},
+\lean{SchattenClass.instNormedSpaceComplex},
+\lean{SchattenClass.norm_op_le},
+\lean{SchattenClass.instCompleteSpace},
+\lean{finiteRank},
+\lean{finiteRank_apply},
+\lean{schattenENorm_finiteRank},
+\lean{diagUnit},
+\lean{norm_diagUnit},
+\lean{norm_signed_diagUnit},
+\lean{schatten_cotype_constant},
+\lean{exists_orthonormal_family},
+\lean{schatten_not_cotype},
+\lean{schatten_not_rubio}.\par}
+
+% index end
+
+\begin{thebibliography}{99}
+\bibitem{Bhunia} P.~Bhunia, \emph{Norm inequalities for Hilbert space operators with applications}, Linear Algebra Appl. \textbf{711} (2025), 40--67, \href{https://doi.org/10.1016/j.laa.2025.02.015}{doi:10.1016/j.laa.2025.02.015}; arXiv:2404.01982. The section number is that of the arXiv version.
+\bibitem{CZ} A.~P. Calder\'on and A.~Zygmund, \emph{On the existence of certain singular integrals}, Acta Math. \textbf{88} (1952), 85--139.
+\bibitem{Carleson} F.~van Doorn et al., \emph{Carleson}, Lean development, \url{https://github.com/fpvandoorn/carleson}, revision \nolinkurl{e91a52f1c5450c5fae788716d161ccddac6f4391} of 21~December 2026.
+\bibitem{CH} D.~Chen and G.~Hong, \emph{Vector-valued Littlewood--Paley--Rubio de Francia inequalities on Vilenkin systems}, arXiv:2609.34689, 2026.
+\bibitem{DLV} C.~Deng, E.~Lorist and M.~Veraar, \emph{Strongly Kreiss bounded operators in UMD Banach spaces}, Semigroup Forum \textbf{108} (2024), no.~3, 594--625, \href{https://doi.org/10.1007/s00233-024-10441-x}{doi:10.1007/s00233-024-10441-x}; arXiv:2311.01436.
+\bibitem{DLV26} C.~Deng, E.~Lorist and M.~Veraar, \emph{Operator-valued Fourier multipliers of bounded $s$-variation}, arXiv:2601.04803, 2026.
+\bibitem{FS} C.~Fefferman and E.~M. Stein, \emph{$H^p$ spaces of several variables}, Acta Math. \textbf{129} (1972), 137--193.
+\bibitem{Rubio} J.~L. Rubio de Francia, \emph{A Littlewood--Paley inequality for arbitrary intervals}, Rev. Mat. Iberoam. \textbf{1} (1985), no.~2, 1--14.
+\bibitem{SF} D.~Serikov, \emph{Stein's inequality from randomised martingale estimates, and interval decompositions of Fourier series and integrals}, v1.0.0, 2026, \href{https://doi.org/10.5281/zenodo.25546005}{doi:10.5281/zenodo.25546005}; \url{https://github.com/dimaq12/unconditional-stein-umd-and-fourier-decompositions-lean}.
+\bibitem{Simon} B.~Simon, \emph{Trace Ideals and Their Applications}, 2nd ed., Mathematical Surveys and Monographs, vol.~120, American Mathematical Society, Providence, RI, 2005.
+\bibitem{SV} D.~Serikov, \emph{Fourier multipliers of bounded $s$-variation: necessity of the decay condition}, v1.0.0, 2026, \href{https://doi.org/10.5281/zenodo.25546656}{doi:10.5281/zenodo.25546656}; \url{https://github.com/dimaq12/bounded-svariation-multipliers-lean}.
+\bibitem{TauCeti} The Tau Ceti contributors, \emph{TauCeti}, Lean library, \url{https://github.com/TauCetiProject/TauCeti}, revision \nolinkurl{0147d8665127319bb41bc35528494e8f81dd9ced} of 22~December 2026.
+\bibitem{TJ} N.~Tomczak-Jaegermann, \emph{The moduli of smoothness and convexity and the Rademacher averages of trace classes $S_p$ ($1\le p<\infty$)}, Studia Math. \textbf{50} (1974), 163--182.
+\end{thebibliography}
+\end{document}

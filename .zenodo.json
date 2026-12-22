@@ -1,0 +1,61 @@
+{
+  "title": "Endpoint extrapolation of interval decompositions in Banach spaces, and necessary conditions for inequalities of Rubio de Francia type (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "Littlewood-Paley decomposition",
+    "extrapolation",
+    "Riesz projection",
+    "UMD space",
+    "Rubio de Francia inequality",
+    "cotype",
+    "Schatten class",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "<p>Paper and Lean 4 formalisation. A complex Banach space with lower l^q(L^p) decompositions in the sense of Deng, Lorist and Veraar has lower l^{q/theta}(L^r) decompositions for all 1 &lt; r &lt; infinity, theta = min(p/r, p'/r'); the corresponding statement for upper decompositions is proved if the Riesz projection is bounded on L^p(X). For 1 &lt; p &lt; infinity and 1 &lt;= q &lt;= infinity the decompositions for all partitions of the line into intervals of positive length, tested on functions with smooth compactly supported Fourier transform, and for all partitions of the integers are equivalent with equal constants. Proofs on paper of these two statements, the first for UMD spaces, appear in doi:10.5281/zenodo.25546005 and are formalised here. A vector-valued inequality of Rubio de Francia type with an l^q sum implies the boundedness of the Riesz projection and cotype q, an observation of Deng, Lorist and Veraar, and hence fails for the Schatten classes S^t(H) of an infinite-dimensional Hilbert space whenever q &lt; t (formalised here), and on paper for all q &lt; max(t, t') (also via Fourier type in doi:10.5281/zenodo.25546656); for q &gt; max(t, t') and p &gt; q' it holds by Deng, Lorist and Veraar, leaving only the endpoint q = max(t, t') undecided. The equivalence of the boundedness of the Riesz projection with the UMD property is quoted, not proved. That the constants do not depend on the space, and the agreement of the variational definition of the Schatten classes with the usual one for operators of infinite rank, are shown on paper only.</p>",
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2311.01436",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.1007/s00233-024-10441-x",
+      "relation": "references",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "arXiv:2601.04803",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "arXiv:2609.34689",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25546005",
+      "relation": "continues",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "10.5281/zenodo.25546656",
+      "relation": "references",
+      "resource_type": "publication-preprint"
+    },
+    {
+      "identifier": "https://github.com/TauCetiProject/TauCeti",
+      "relation": "references",
+      "resource_type": "software"
+    }
+  ]
+}
